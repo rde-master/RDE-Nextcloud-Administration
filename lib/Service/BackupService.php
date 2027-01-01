@@ -17,6 +17,7 @@ use OCA\RdeNextcloudAdministration\Db\BackupEntryMapper;
 use OCA\RdeNextcloudAdministration\Listener\TrashListener;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Files\Cache\IScanner;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IConfig;
@@ -82,15 +83,19 @@ class BackupService {
 	/** „Jetzt sichern“: erstellt und prüft sofort. */
 	public function runNow(): BackupEntry {
 		$lock = $this->lock() ?? throw new BackupException('Es läuft gerade schon eine Sicherung.');
-		$this->closeInterrupted();
-		$entry = $this->create($lock);
-		return $entry->getStatus() === BackupEntry::WRITTEN ? $this->verifyEntry($entry) : $entry;
+		try {
+			$this->closeInterrupted();
+			$entry = $this->create($lock);
+			return $entry->getStatus() === BackupEntry::WRITTEN ? $this->verifyEntry($entry) : $entry;
+		} finally {
+			$lock->unlock();
+		}
 	}
 
 	/** @throws BackupException */
 	public function verify(int $id): BackupEntry {
 		$lock = $this->lock() ?? throw new BackupException('Es läuft gerade schon eine Sicherung.');
-		$entry = $this->entry($id);
+		$entry = $this->find($id);
 		if ($entry->getStatus() !== BackupEntry::WRITTEN) {
 			throw new BackupException('Diese Sicherung wartet nicht auf eine Prüfung.');
 		}
@@ -98,7 +103,7 @@ class BackupService {
 	}
 
 	public function setKeep(int $id, bool $keep): BackupEntry {
-		$entry = $this->entry($id);
+		$entry = $this->find($id);
 		$entry->setKeep($keep ? 1 : 0);
 		return $this->entries->update($entry);
 	}
@@ -107,13 +112,43 @@ class BackupService {
 	public function list(): array {
 		try {
 			$folder = $this->settings->folder();
+			$this->relink();
 		} catch (BackupException) {
 			$folder = null;
 		}
-		return array_map(static fn (BackupEntry $entry): array => $entry->jsonSerialize() + [
-			'missing' => $entry->getFileId() !== null && $folder?->getFirstNodeById($entry->getFileId()) === null,
+		return array_map(fn (BackupEntry $entry): array => $entry->jsonSerialize() + [
+			'missing' => $entry->getFileId() !== null && ($folder === null || $this->isMissing($folder, $entry)),
 			'path' => $folder !== null && $entry->getFileId() !== null ? $folder->getName() . '/' . $entry->getName() : null,
 		], $this->entries->byStatus());
+	}
+
+	private function isMissing(Folder $folder, BackupEntry $entry): bool {
+		return $entry->getFileId() !== null && $folder->getFirstNodeById($entry->getFileId()) === null;
+	}
+
+	/**
+	 * Nach einer Wiederherstellung kennt Nextcloud neuere Dateien nicht mehr.
+	 * Fehlt eine Sicherung, wird der Ordner neu eingelesen und der Eintrag seiner Datei wieder zugeordnet.
+	 */
+	private function relink(): void {
+		$folder = $this->settings->folder();
+		$missing = array_filter($this->entries->byStatus(), fn (BackupEntry $entry): bool => $this->isMissing($folder, $entry));
+		if ($missing === []) {
+			return;
+		}
+		try {
+			$folder->getStorage()->getScanner()->scan($folder->getInternalPath(), IScanner::SCAN_SHALLOW);
+			foreach ($missing as $entry) {
+				$file = $folder->nodeExists($entry->getName()) ? $folder->get($entry->getName()) : null;
+				// Nur eine Datei gleicher Größe ist sicher die eigene: Sie wird später nach der Aufbewahrung gelöscht.
+				if ($file instanceof File && (int)$file->getSize() === $entry->getSize()) {
+					$entry->setFileId($file->getId());
+					$this->entries->update($entry);
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning('Fehlende Sicherungen wurden nicht wieder zugeordnet', ['exception' => $e]);
+		}
 	}
 
 	public function lastGood(): ?BackupEntry {
@@ -137,9 +172,13 @@ class BackupService {
 		return null;
 	}
 
+	public function connect(): Database {
+		return new Database($this->databaseConfig());
+	}
+
 	/** Eigene Verbindung, die zugleich die Sperre hält. null, wenn schon ein Lauf aktiv ist. */
-	private function lock(): ?Database {
-		$database = new Database($this->databaseConfig());
+	public function lock(): ?Database {
+		$database = $this->connect();
 		return $database->lock($this->config->getSystemValueString('instanceid')) ? $database : null;
 	}
 
@@ -232,11 +271,13 @@ class BackupService {
 		$entry = $this->entries->update($entry);
 		$this->alerts->resolved();
 		$this->cleanUp();
+		$this->copyTools();
 		return $entry;
 	}
 
 	/** Läuft nur nach einer geprüften neuen Sicherung. */
 	private function cleanUp(): void {
+		$this->relink();
 		$good = [];
 		foreach ($this->entries->byStatus(BackupEntry::OK) as $entry) {
 			$good[(int)$entry->getId()] = $entry;
@@ -263,6 +304,27 @@ class BackupService {
 				}
 			} catch (\Throwable $e) {
 				$this->logger->error('Alte Sicherung wurde nicht gelöscht', ['exception' => $e]);
+			}
+		}
+	}
+
+	/** Ohne laufende Nextcloud braucht man Skript und Anleitung. Deshalb liegen sie neben den Sicherungen. */
+	private function copyTools(): void {
+		$app = dirname(__DIR__, 2);
+		foreach (['restore.php' => 'tools/restore.php', 'Wiederherstellung.md' => 'docs/Wiederherstellung.md'] as $name => $source) {
+			try {
+				$content = file_get_contents("$app/$source");
+				$folder = $this->settings->folder();
+				if ($content === false) {
+					continue;
+				}
+				if (!$folder->nodeExists($name)) {
+					$folder->newFile($name, $content);
+				} elseif (($file = $folder->get($name)) instanceof File && $file->getContent() !== $content) {
+					$file->putContent($content);
+				}
+			} catch (\Throwable $e) {
+				$this->logger->warning('Skript oder Anleitung wurde nicht neben die Sicherungen gelegt', ['exception' => $e]);
 			}
 		}
 	}
@@ -351,7 +413,7 @@ class BackupService {
 		return rtrim(\OC::$configDir, '/') . '/config.php';
 	}
 
-	private function entry(int $id): BackupEntry {
+	public function find(int $id): BackupEntry {
 		try {
 			return $this->entries->find($id);
 		} catch (DoesNotExistException) {

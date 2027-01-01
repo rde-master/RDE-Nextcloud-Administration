@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { expect } from '@playwright/test'
 
 export const APP = '/index.php/apps/rde_nextcloud_administration'
-export const ADMIN_APIS = ['/api/settings', '/api/accounts', '/api/systemcheck', '/api/settings/folders', '/api/backup']
+export const ADMIN_APIS = ['/api/settings', '/api/accounts', '/api/systemcheck', '/api/settings/folders', '/api/backup', '/api/restore']
 export const session = (user) => `test-results/.sessions/${user}.json`
 
 const tokens = new WeakMap()
@@ -14,9 +14,9 @@ async function csrfToken(page) {
 }
 
 /** Ruft die Schnittstelle aus der Anmeldung heraus auf, mit oder ohne CSRF-Schlüssel. */
-export async function api(page, method, path, { data, csrf = true } = {}) {
+export async function api(page, method, path, { data, csrf = true, headers = {} } = {}) {
 	const token = csrf ? await csrfToken(page) : null
-	return page.request.fetch(APP + path, { method, data, headers: token ? { requesttoken: token } : {} })
+	return page.request.fetch(APP + path, { method, data, headers: token ? { requesttoken: token, ...headers } : headers })
 }
 
 /** IDs der Apps, die Nextcloud diesem Konto im Menü anbietet. */
@@ -69,6 +69,9 @@ function appPassword(user) {
 	return appPasswords.get(user)
 }
 
+/** Nach einer Wiederherstellung sind neuere App-Passwörter nicht mehr in der Datenbank. */
+export const forgetAppPasswords = () => appPasswords.clear()
+
 /** Aufruf mit Konto und Passwort, ohne die Cookies aus dem Browser. */
 export const fetchAs = async (user, method, path, { headers, body } = {}) => fetch(BASE + path, {
 	method, body, headers: { Authorization: basicAuth(user, await appPassword(user)), 'OCS-APIRequest': 'true', ...headers },
@@ -110,3 +113,9 @@ export const clearMails = () => fetch(MAIL + '/messages', { method: 'DELETE' })
 
 /** Nextcloud merkt sich App-Einstellungen für wenige Sekunden. Nach einem Eingriff per SQL darauf warten. */
 export const configCache = () => new Promise((resolve) => setTimeout(resolve, 4000))
+
+/** Befehl in einem Container mit Eingabe, ohne bei Fehlern abzubrechen. */
+export function shell(command, input = '', encoding = 'utf8') {
+	const result = spawnSync('docker', ['compose', '-f', 'tests/compose.yml', 'exec', '-T', ...command], { input, encoding, maxBuffer: 1 << 28 })
+	return { code: result.status, output: encoding === 'buffer' ? result.stdout : result.stdout + result.stderr }
+}

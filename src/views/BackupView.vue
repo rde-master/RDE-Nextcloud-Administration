@@ -17,6 +17,8 @@
 				<strong>Ohne das Passwort ist eine Sicherung nicht wiederherstellbar.</strong>
 			</NcNoteCard>
 
+			<RestorePanel v-model:backup="restoreBackup" />
+
 			<section>
 				<h3>Sicherungen</h3>
 				<div class="backup__buttons">
@@ -33,7 +35,7 @@
 				</p>
 				<table v-if="data.backups.length">
 					<thead>
-						<tr><th>Zeitpunkt</th><th>Status</th><th>Größe</th><th>Nextcloud</th><th>Passwort</th><th>Behalten</th></tr>
+						<tr><th>Zeitpunkt</th><th>Status</th><th>Größe</th><th>Nextcloud</th><th>Passwort</th><th>Behalten</th><th><span class="hidden-visually">Aktionen</span></th></tr>
 					</thead>
 					<tbody>
 						<tr v-for="backup in data.backups" :key="backup.id" :data-status="backup.status">
@@ -55,6 +57,11 @@
 									:disabled="busy"
 									:aria-label="`Sicherung vom ${formatTime(backup.createdAt)} behalten`"
 									@update:model-value="act(() => keepBackup(backup.id, $event))" />
+							</td>
+							<td>
+								<NcButton v-if="backup.status === 'ok' && !backup.missing" :disabled="busy" @click="restoreBackup = backup">
+									Wiederherstellen
+								</NcButton>
 							</td>
 						</tr>
 					</tbody>
@@ -151,6 +158,7 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import AccountSelect from '../components/AccountSelect.vue'
+import RestorePanel from '../components/RestorePanel.vue'
 import { confirmBackupPassword, errorMessage, getBackup, keepBackup, prepareBackupPassword, renewCronKey, runBackup, saveBackupSettings, sendTestAlert, verifyBackup } from '../services/api.js'
 import { ask } from '../services/undo.js'
 
@@ -161,6 +169,7 @@ const loadError = ref('')
 const busy = ref(false)
 const running = ref(false)
 const issues = ref(null)
+const restoreBackup = ref(null)
 const newPassword = ref(null)
 const ownPassword = ref('')
 const stored = ref(false)

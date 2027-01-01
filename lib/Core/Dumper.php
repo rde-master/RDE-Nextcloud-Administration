@@ -39,10 +39,7 @@ final class Dumper {
 
 	/** @return list<string> vollständige Namen */
 	private static function tables(Database $database): array {
-		$rows = $database->rows(
-			"SELECT table_name, engine FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND LEFT(table_name, ?) = ? ORDER BY table_name",
-			[strlen($database->prefix), $database->prefix],
-		);
+		$rows = $database->tables();
 		if ($rows === []) {
 			throw new BackupException('In der Datenbank wurden keine Nextcloud-Tabellen gefunden.');
 		}

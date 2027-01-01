@@ -14,6 +14,9 @@ find "$target" -mindepth 1 -delete
 for entry in appinfo lib templates img js css tools docs LICENSE README.md CHANGELOG.md; do
 	[ ! -e "$entry" ] || cp -R "$entry" "$target/"
 done
+rm -r "$target/tools/restore"
+php scripts/build-restore.php "$target/tools/restore.php"
+php -l "$target/tools/restore.php" >/dev/null
 find "$target" \( -name '*.map' -o -name 'update.conf' \) -delete
 chmod -R u=rwX,go=rX "$target"
 

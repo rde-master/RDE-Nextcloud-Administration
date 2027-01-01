@@ -52,12 +52,54 @@ final class Database {
 		return $statement->fetchAll(\PDO::FETCH_NUM);
 	}
 
+	/**
+	 * Alle Tabellen dieser Nextcloud, ohne die vorläufigen einer Wiederherstellung.
+	 *
+	 * @return list<array{0: string, 1: ?string}> Name und Speichermodul
+	 */
+	public function tables(): array {
+		return array_values(array_filter($this->rows(
+			"SELECT table_name, engine FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND LEFT(table_name, ?) = ? ORDER BY table_name",
+			[strlen($this->prefix), $this->prefix],
+		), static fn (array $row): bool => !str_starts_with($row[0], Restorer::NEW) && !str_starts_with($row[0], Restorer::OLD)));
+	}
+
+	/** Wert für eine SQL-Anweisung. Alles, was kein gültiger Text ist, wird hexadezimal übertragen. */
+	public function literal(?string $value): string {
+		return match (true) {
+			$value === null => 'NULL',
+			!mb_check_encoding($value, 'UTF-8') => '0x' . bin2hex($value),
+			default => $this->pdo->quote($value),
+		};
+	}
+
 	public static function quote(string $name): string {
 		return '`' . str_replace('`', '``', $name) . '`';
 	}
 
+	private ?string $lock = null;
+
 	/** Die Sperre hält die Datenbank und löst sie auch nach einem Absturz von selbst. */
 	public function lock(string $name): bool {
-		return $this->rows('SELECT GET_LOCK(?, 0)', ['rde_nca_' . substr(hash('sha256', $name), 0, 32)])[0][0] === '1';
+		$lock = 'rde_nca_' . substr(hash('sha256', $name), 0, 32);
+		// Kurz warten, falls der Server gerade erst die Verbindung des vorigen Aufrufs schließt.
+		if ($this->rows('SELECT GET_LOCK(?, 2)', [$lock])[0][0] !== '1') {
+			return false;
+		}
+		$this->lock = $lock;
+		return true;
+	}
+
+	/** Gibt die Sperre sofort frei. Das Schließen der Verbindung allein geschieht oft erst am Ende des Aufrufs. */
+	public function unlock(): void {
+		if ($this->lock === null) {
+			return;
+		}
+		try {
+			$this->rows('SELECT RELEASE_LOCK(?)', [$this->lock]);
+		} catch (\PDOException) {
+			// Ohne Verbindung ist auch die Sperre schon weg.
+		}
+		$this->lock = null;
 	}
 }

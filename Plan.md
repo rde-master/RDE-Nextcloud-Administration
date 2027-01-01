@@ -322,9 +322,9 @@ Pfade und PHP-Befehl stehen in einer lokalen Datei auf dem Server, nicht im Repo
 **Fertig, wenn** eine Sicherung sofort per WebDAV mit dem Backup-Konto ladbar ist und Fehlerfälle (voller Speicher, Abbruch, falsches Ziel) gemeldet werden.
 
 ### Phase 4 – Wiederherstellung
-- [ ] `restore.php` mit allen Befehlen
-- [ ] Wiederherstellung in der App mit Zurücknehmen
-- [ ] Anleitung für alle Fälle
+- [x] `restore.php` mit allen Befehlen
+- [x] Wiederherstellung in der App mit Zurücknehmen
+- [x] Anleitung für alle Fälle
 
 **Fertig, wenn** der automatische Test besteht: Daten anlegen, sichern, Datenbank zerstören, mit beiden Wegen wiederherstellen, alle Tabellen vergleichen. Dabei auch Umlaute, Emojis, leere Werte und Binärdaten prüfen.
 

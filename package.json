@@ -1,6 +1,6 @@
 {
 	"name": "rde_nextcloud_administration",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
@@ -20,6 +20,7 @@
 		"@nextcloud/dialogs": "^8.0.0",
 		"@nextcloud/files": "^4.2.1",
 		"@nextcloud/initial-state": "^3.0.0",
+		"@nextcloud/password-confirmation": "^6.2.1",
 		"@nextcloud/router": "^3.2.0",
 		"@nextcloud/vue": "^9.15.0",
 		"pdfjs-dist": "^6.5.438",
@@ -37,6 +38,9 @@
 		"webdav": {
 			".": "^5.12.1",
 			"minimatch": "^11.0.33"
+		},
+		"vite": {
+			"sass": "$sass"
 		}
 	}
 }
