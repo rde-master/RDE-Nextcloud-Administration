@@ -1,0 +1,46 @@
+name: Tests
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_call:
+permissions: {contents: read}
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {php: ['8.3', '8.4', '8.5']}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "${{ matrix.php }}", extensions: 'sodium, zlib'}
+      - run: composer install --no-progress
+      - run: composer lint
+      - run: composer test
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with: {name: paket, path: 'build/*.tar.gz*', if-no-files-found: error}
+  e2e:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm}
+      - uses: actions/download-artifact@v8
+        with: {name: paket, path: build}
+      - run: cd build && sha256sum -c ./*.sha256 && tar -xzf ./*.tar.gz
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: tests/instance.sh up
+      - run: npm run test:e2e
+      - if: failure()
+        run: docker compose -f tests/compose.yml logs --tail 200

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>rde_nextcloud_administration</id>
+	<name>RDE-Nextcloud-Administration</name>
+	<summary>PDFs sortieren und die Datenbank verschlüsselt sichern</summary>
+	<description><![CDATA[Datei-Sortierer für PDFs aus Eingangsordnern und tägliches, verschlüsseltes Datenbank-Backup als normale Datei in Nextcloud.]]></description>
+	<version>0.1.0</version>
+	<licence>MIT</licence>
+	<author>RDE</author>
+	<namespace>RdeNextcloudAdministration</namespace>
+	<category>files</category>
+	<category>tools</category>
+	<bugs>https://github.com/rde-master/RDE-Nextcloud-Administration/issues</bugs>
+	<repository type="git">https://github.com/rde-master/RDE-Nextcloud-Administration.git</repository>
+	<dependencies>
+		<php min-version="8.3" max-version="8.5"/>
+		<lib>sodium</lib>
+		<lib>zlib</lib>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<commands>
+		<command>OCA\RdeNextcloudAdministration\Command\SystemCheckCommand</command>
+	</commands>
+</info>

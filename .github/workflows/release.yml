@@ -1,0 +1,22 @@
+name: Release
+on:
+  push: {tags: ['v*']}
+permissions: {contents: read}
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version vergleichen
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qF "<version>$version</version>" appinfo/info.xml
+          test "$(jq -r .version package.json)" = "$version"
+      - uses: actions/download-artifact@v8
+        with: {name: paket, path: build}
+      - run: gh release create "$GITHUB_REF_NAME" build/*.tar.gz build/*.sha256 --verify-tag --generate-notes
+        env: {GH_TOKEN: "${{ github.token }}"}

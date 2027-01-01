@@ -1,0 +1,22 @@
+{
+	"name": "rde/nextcloud-administration",
+	"description": "Nextcloud-App: PDFs sortieren und Datenbank verschlüsselt sichern",
+	"license": "MIT",
+	"type": "project",
+	"require": {"php": ">=8.3"},
+	"require-dev": {
+		"nextcloud/ocp": "^35.0",
+		"phpunit/phpunit": "^12.0",
+		"symfony/console": "^6.4 || ^7.0"
+	},
+	"autoload": {"psr-4": {"OCA\\RdeNextcloudAdministration\\": "lib/"}},
+	"autoload-dev": {"psr-4": {
+		"OCP\\": "vendor/nextcloud/ocp/OCP",
+		"OCA\\RdeNextcloudAdministration\\Tests\\": "tests/php/"
+	}},
+	"scripts": {
+		"lint": "find lib templates tests/php tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null",
+		"test": "phpunit"
+	},
+	"config": {"sort-packages": true, "platform": {"php": "8.3.0"}}
+}

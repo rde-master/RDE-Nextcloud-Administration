@@ -1,0 +1,39 @@
+{
+	"name": "rde_nextcloud_administration",
+	"version": "0.1.0",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"build": "vite --mode production build",
+		"dev": "vite --mode development build --watch",
+		"test": "vitest run",
+		"test:e2e": "playwright test"
+	},
+	"browserslist": [
+		"extends @nextcloud/browserslist-config"
+	],
+	"dependencies": {
+		"@mdi/js": "^7.4.47",
+		"@nextcloud/axios": "^2.6.0",
+		"@nextcloud/dialogs": "^8.0.0",
+		"@nextcloud/initial-state": "^3.0.0",
+		"@nextcloud/router": "^3.2.0",
+		"@nextcloud/vue": "^9.15.0",
+		"vue": "^3.5.49"
+	},
+	"devDependencies": {
+		"@nextcloud/browserslist-config": "^2.2.0",
+		"@nextcloud/vite-config": "^2.5.4",
+		"@playwright/test": "^1.66.1",
+		"sass": "^1.109.0",
+		"vite": "^7.3.8",
+		"vitest": "^5.1.2"
+	},
+	"overrides": {
+		"webdav": {
+			".": "^5.12.1",
+			"minimatch": "^11.0.33"
+		}
+	}
+}
