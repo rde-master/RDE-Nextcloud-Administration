@@ -37,6 +37,9 @@ test.describe('Sortierkonto', () => {
 			expect((await api(page, 'GET', path)).status(), path).toBe(403)
 		}
 		expect((await api(page, 'PUT', '/api/settings', { data: { sortAccount: 'normal' } })).status()).toBe(403)
+		for (const path of ['run', 'password', 'password/confirm', 'cronkey', 'test', '1/verify']) {
+			expect((await api(page, 'POST', `/api/backup/${path}`)).status(), path).toBe(403)
+		}
 	})
 
 	test('erreicht die App über das Menü', async ({ page }) => {

@@ -315,9 +315,9 @@ Pfade und PHP-Befehl stehen in einer lokalen Datei auf dem Server, nicht im Repo
 **Fertig, wenn** 20 Test-PDFs nacheinander sortiert und alle Vorgänge zurückgenommen werden können, ohne dass eine Datei verloren geht oder überschrieben wird.
 
 ### Phase 3 – Datenbank-Backup
-- [ ] Momentaufnahme, Komprimierung, Verschlüsselung, Prüfung
-- [ ] Ablage in Nextcloud, Zeitplan, Cron-Adresse, Sperre
-- [ ] Aufbewahrung, Meldungen, Übersicht
+- [x] Momentaufnahme, Komprimierung, Verschlüsselung, Prüfung
+- [x] Ablage in Nextcloud, Zeitplan, Cron-Adresse, Sperre
+- [x] Aufbewahrung, Meldungen, Übersicht
 
 **Fertig, wenn** eine Sicherung sofort per WebDAV mit dem Backup-Konto ladbar ist und Fehlerfälle (voller Speicher, Abbruch, falsches Ziel) gemeldet werden.
 

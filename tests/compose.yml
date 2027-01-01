@@ -29,3 +29,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1
     volumes:
       - ../build/rde_nextcloud_administration:/var/www/html/custom_apps/rde_nextcloud_administration:ro
+  # Fängt alle E-Mails der Testinstanz ab.
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:${TEST_MAIL_PORT:-8046}:8025"]

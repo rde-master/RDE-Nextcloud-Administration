@@ -23,3 +23,13 @@ export const getHistory = async (before) => (await axios.get(url('/sort/history'
 export const undoEntry = async (id, options) => (await axios.post(url(`/sort/history/${id}/undo`), options)).data
 export const retryTags = async (id) => (await axios.post(url(`/sort/history/${id}/tags`))).data
 export const contentUrl = (id) => url(`/sort/files/${id}/content`)
+
+export const getBackup = async () => (await axios.get(url('/backup'))).data
+export const saveBackupSettings = async (settings) => (await axios.put(url('/backup/settings'), settings)).data
+export const prepareBackupPassword = async (password) => (await axios.post(url('/backup/password'), { password })).data.password
+export const confirmBackupPassword = async () => (await axios.post(url('/backup/password/confirm'))).data
+export const renewCronKey = async () => (await axios.post(url('/backup/cronkey'))).data
+export const sendTestAlert = async () => (await axios.post(url('/backup/test'))).data.issues
+export const runBackup = async () => (await axios.post(url('/backup/run'))).data
+export const verifyBackup = async (id) => (await axios.post(url(`/backup/${id}/verify`))).data
+export const keepBackup = async (id, keep) => (await axios.put(url(`/backup/${id}/keep`), { keep })).data

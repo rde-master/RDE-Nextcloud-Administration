@@ -5,7 +5,7 @@
 	<name>RDE-Nextcloud-Administration</name>
 	<summary>PDFs sortieren und die Datenbank verschlüsselt sichern</summary>
 	<description><![CDATA[Datei-Sortierer für PDFs aus Eingangsordnern und tägliches, verschlüsseltes Datenbank-Backup als normale Datei in Nextcloud.]]></description>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<licence>MIT</licence>
 	<author>RDE</author>
 	<namespace>RdeNextcloudAdministration</namespace>
@@ -19,7 +19,11 @@
 		<lib>zlib</lib>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\RdeNextcloudAdministration\BackgroundJob\BackupJob</job>
+	</background-jobs>
 	<commands>
+		<command>OCA\RdeNextcloudAdministration\Command\BackupCommand</command>
 		<command>OCA\RdeNextcloudAdministration\Command\SystemCheckCommand</command>
 	</commands>
 </info>

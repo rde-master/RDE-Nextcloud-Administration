@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\RdeNextcloudAdministration\Service;
 
+use OCA\RdeNextcloudAdministration\Db\BackupEntry;
+use OCA\RdeNextcloudAdministration\Db\BackupEntryMapper;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig as IGlobalAppConfig;
@@ -34,6 +36,7 @@ class SystemCheckService {
 		private readonly IAppConfig $appConfig,
 		private readonly IDBConnection $db,
 		private readonly ITimeFactory $time,
+		private readonly BackupEntryMapper $backups,
 	) {
 	}
 
@@ -46,7 +49,7 @@ class SystemCheckService {
 			$this->databaseSize(),
 			$this->freeSpace(),
 			$this->cron(),
-			self::entry('last_backup', 'Letzte Sicherung', self::INFO, 'Noch keine Sicherung'),
+			$this->lastBackup(),
 		];
 	}
 
@@ -140,6 +143,17 @@ class SystemCheckService {
 			return self::entry('cron', 'Hintergrundjobs', self::WARNING, $value, 'Seit über einer Stunde nicht gelaufen.');
 		}
 		return self::entry('cron', 'Hintergrundjobs', self::OK, $value);
+	}
+
+	private function lastBackup(): array {
+		$last = $this->backups->byStatus(BackupEntry::OK)[0] ?? null;
+		if ($last === null) {
+			return self::entry('last_backup', 'Letzte Sicherung', self::INFO, 'Noch keine Sicherung');
+		}
+		$limit = (int)ini_get('max_execution_time');
+		$slow = PHP_SAPI !== 'cli' && $limit > 0 && $last->getSeconds() > $limit / 2;
+		return self::entry('last_backup', 'Dauer der letzten Sicherung', $slow ? self::WARNING : self::OK, $last->getSeconds() . ' Sekunden',
+			$slow ? "Das ist mehr als die Hälfte des Zeitlimits von $limit Sekunden. Wird es überschritten, bricht die Sicherung ab." : '');
 	}
 
 	/** Wandelt Angaben wie „512M“ um; -1 bedeutet unbegrenzt. */

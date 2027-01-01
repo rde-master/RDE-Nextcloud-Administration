@@ -17,10 +17,16 @@ up)
 	occ config:system:set auth.bruteforce.protection.enabled --type=boolean --value=false
 	occ config:system:set ratelimit.protection.enabled --type=boolean --value=false
 	occ app:disable firstrunwizard || true
+	occ config:system:set mail_smtpmode --value=smtp
+	occ config:system:set mail_smtphost --value=mail
+	occ config:system:set mail_smtpport --value=1025
+	occ config:system:set mail_from_address --value=nextcloud
+	occ config:system:set mail_domain --value=example.org
 	env=(-e OC_PASS=konto-Test-2027)
 	for user in sortierer backup normal; do
 		occ user:info "$user" >/dev/null 2>&1 || occ user:add --password-from-env "$user"
 	done
+	occ user:setting admin settings email admin@example.org
 	;;
 reload)
 	# Nach einem neuen Paket: PHP-Zwischenspeicher leeren und die Datenbank der App angleichen.

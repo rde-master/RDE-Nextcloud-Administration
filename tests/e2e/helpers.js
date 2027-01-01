@@ -1,7 +1,8 @@
+import { execFileSync } from 'node:child_process'
 import { expect } from '@playwright/test'
 
 export const APP = '/index.php/apps/rde_nextcloud_administration'
-export const ADMIN_APIS = ['/api/settings', '/api/accounts', '/api/systemcheck']
+export const ADMIN_APIS = ['/api/settings', '/api/accounts', '/api/systemcheck', '/api/settings/folders', '/api/backup']
 export const session = (user) => `test-results/.sessions/${user}.json`
 
 const tokens = new WeakMap()
@@ -98,3 +99,14 @@ export function dav(user) {
 		})).text()).match(/<oc:fileid>(\d+)/)[1]),
 	}
 }
+
+const compose = (...command) => execFileSync('docker', ['compose', '-f', 'tests/compose.yml', 'exec', '-T', ...command], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+export const occ = (...command) => compose('-u', 'www-data', 'nextcloud', 'php', 'occ', ...command)
+export const sql = (query) => compose('db', 'mariadb', '-unextcloud', '-ptest', 'nextcloud', '-Ne', query).trim()
+
+const MAIL = `http://localhost:${process.env.TEST_MAIL_PORT ?? 8046}/api/v1`
+export const mails = async () => (await (await fetch(MAIL + '/messages?limit=200')).json()).messages
+export const clearMails = () => fetch(MAIL + '/messages', { method: 'DELETE' })
+
+/** Nextcloud merkt sich App-Einstellungen für wenige Sekunden. Nach einem Eingriff per SQL darauf warten. */
+export const configCache = () => new Promise((resolve) => setTimeout(resolve, 4000))

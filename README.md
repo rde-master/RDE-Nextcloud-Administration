@@ -5,7 +5,7 @@ Nextcloud-App mit zwei Funktionen:
 - **Datei-Sortierer:** PDFs aus Eingangsordnern ansehen, umbenennen, taggen und verschieben.
 - **Datenbank-Backup:** Die Datenbank täglich verschlüsselt als normale Datei in Nextcloud ablegen.
 
-**Stand:** in Entwicklung. Fertig sind Datei-Sortierer, Einstellungen und Systemprüfung; Backup und Wiederherstellung folgen. Der Fortschritt steht in [Plan.md](Plan.md).
+**Stand:** in Entwicklung. Fertig sind Datei-Sortierer und Datenbank-Backup; die Wiederherstellung folgt. Der Fortschritt steht in [Plan.md](Plan.md).
 
 ## Voraussetzungen
 

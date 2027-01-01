@@ -5,26 +5,10 @@
 		<section>
 			<h3>Datei-Sortierer</h3>
 			<p>Nur dieses Konto sieht die Bereiche „Sortieren“ und „Verlauf“.</p>
-			<NcNoteCard v-if="account && !account.exists" type="error">
+			<NcNoteCard v-if="account?.exists === false" type="error">
 				Das Konto „{{ account.id }}“ gibt es nicht mehr. Bitte ein anderes wählen.
 			</NcNoteCard>
-			<NcSelect v-model="account"
-				class="settings__select"
-				input-label="Sortierkonto"
-				placeholder="Konto suchen …"
-				label="displayName"
-				:options="accounts"
-				:filterable="false"
-				:loading="searching"
-				:disabled="!loaded"
-				@search="search">
-				<template #option="option">
-					{{ option.displayName }} ({{ option.id }})
-				</template>
-				<template #no-options>
-					Kein Konto gefunden
-				</template>
-			</NcSelect>
+			<AccountSelect v-model="account" class="settings__select" label="Sortierkonto" :disabled="!loaded" />
 			<NcButton variant="primary" :disabled="!loaded || saving" @click="save">
 				Speichern
 			</NcButton>
@@ -85,16 +69,15 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { errorMessage, getAccountFolders, getSettings, getSystemCheck, saveInboxes, saveSettings, searchAccounts } from '../services/api.js'
+import AccountSelect from '../components/AccountSelect.vue'
+import { errorMessage, getAccountFolders, getSettings, getSystemCheck, saveInboxes, saveSettings } from '../services/api.js'
 import { filterFolders } from '../services/search.js'
 
 const STATUS = { ok: 'In Ordnung', warning: 'Warnung', error: 'Fehler', info: 'Hinweis' }
 
 const account = ref(null)
-const accounts = ref([])
 const loaded = ref(false)
 const saving = ref(false)
-const searching = ref(false)
 const checks = ref(null)
 const checkError = ref('')
 
@@ -113,25 +96,6 @@ async function apply(settings) {
 	folders.value = settings.sortAccount ? await getAccountFolders() : []
 	inboxes.value = folders.value.filter((folder) => settings.inboxes.includes(folder.id))
 	missingInboxes.value = settings.inboxes.length - inboxes.value.length
-}
-
-let latestSearch = 0
-async function search(text) {
-	const id = ++latestSearch
-	searching.value = true
-	try {
-		const found = await searchAccounts(text)
-		// Ältere Antworten verwerfen, wenn inzwischen weitergetippt wurde.
-		if (id === latestSearch) {
-			accounts.value = found.map((entry) => ({ ...entry, exists: true }))
-		}
-	} catch (error) {
-		showError(errorMessage(error, 'Die Konten konnten nicht geladen werden.'))
-	} finally {
-		if (id === latestSearch) {
-			searching.value = false
-		}
-	}
 }
 
 async function save() {
@@ -170,7 +134,6 @@ async function runCheck() {
 
 onMounted(async () => {
 	runCheck()
-	search('')
 	try {
 		await apply(await getSettings())
 		loaded.value = true
