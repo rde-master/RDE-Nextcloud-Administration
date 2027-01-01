@@ -102,6 +102,10 @@ Das Skript vergleicht die Prüfsumme, sichert die Datenbank und setzt dann die n
 
 **Vor einem Wechsel auf eine neue Nextcloud-Hauptversion** prüfen, ob es die App schon dafür gibt. Nextcloud schaltet sie sonst ab, und es entstehen keine Sicherungen mehr.
 
+## Mit Termix
+
+Für [Termix](https://github.com/Termix-SSH/Termix) gibt es beide Abläufe als fertige Snippets: [rde-nextcloud-admin-snippets.json](termix/rde-nextcloud-admin-snippets.json) herunterladen und unter **Snippets → Import** einlesen. Sie landen im Ordner „RDE Nextcloud Admin“. Vor dem Ausführen in den Ordner der Nextcloud wechseln.
+
 ## Entfernen
 
 ```sh

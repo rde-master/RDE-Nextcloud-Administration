@@ -1,0 +1,25 @@
+{
+  "snippets": [
+    {
+      "name": "RDE Nextcloud Admin installieren",
+      "content": "bash -c '\nset -euo pipefail\napp=rde_nextcloud_administration\nfail() { echo \"FEHLER: $*\" >&2; exit 1; }\nas() { local u=$1; shift; if [ \"$(id -un)\" = \"$u\" ]; then \"$@\"; elif [ \"$(id -u)\" = 0 ]; then runuser -u \"$u\" -- \"$@\"; else sudo -u \"$u\" -- \"$@\"; fi; }\n[ -f occ ] || fail \"Bitte zuerst in den Nextcloud-Ordner wechseln (hier liegt keine occ: $PWD)\"\n[ -e config/config.php ] || fail \"config/config.php fehlt oder ist nicht lesbar\"\nweb=$(stat -c %U config/config.php)\nphp=\nfor p in php php84 php8.4 php85 php8.5 php83 php8.3; do\n  if command -v \"$p\" >/dev/null && \"$p\" -r \"exit(PHP_SAPI === \\\"cli\\\" && PHP_VERSION_ID >= 80300 && PHP_VERSION_ID < 80600 ? 0 : 1);\"; then php=$p; break; fi\ndone\n[ -n \"$php\" ] || fail \"Kein PHP 8.3 bis 8.5 fuer die Kommandozeile gefunden\"\nocc() { as \"$web\" \"$php\" occ \"$@\" </dev/null; }\nfor d in \"apps/$app\" \"custom_apps/$app\"; do\n  if [ -e \"$d\" ]; then fail \"$d existiert bereits - bitte das Update-Snippet verwenden\"; fi\ndone\ndir=apps\nif [ -d custom_apps ]; then dir=custom_apps; fi\ntmp=$(as \"$web\" mktemp -d)\ntrap \"as \\\"$web\\\" rm -rf \\\"$tmp\\\"\" EXIT\nurl=https://github.com/rde-master/RDE-Nextcloud-Administration/releases/latest/download\nfor f in \"$app.tar.gz\" \"$app.tar.gz.sha256\"; do\n  as \"$web\" curl -fsSL -o \"$tmp/$f\" \"$url/$f\" || fail \"$f war nicht zu laden\"\ndone\n[ \"$(as \"$web\" sha256sum \"$tmp/$app.tar.gz\" | cut -d\" \" -f1)\" = \"$(as \"$web\" cut -d\" \" -f1 \"$tmp/$app.tar.gz.sha256\")\" ] || fail \"Die Pruefsumme stimmt nicht, es wurde nichts installiert\"\nas \"$web\" tar -xzf \"$tmp/$app.tar.gz\" -C \"$dir\" --no-same-owner\nocc app:enable \"$app\"\nocc rde:systemcheck || echo \"Hinweis: Die Systempruefung meldet Fehler, siehe oben.\"\necho \"Fertig. Weiter in der Nextcloud: RDE-Administration, Einstellungen und Systempruefung.\"\n'\n",
+      "description": "Erstinstallation: lädt das neueste Release, prüft die Prüfsumme und aktiviert die App. Vorher in den Nextcloud-Ordner wechseln.",
+      "folder": "RDE Nextcloud Admin",
+      "order": 0
+    },
+    {
+      "name": "RDE Nextcloud Admin aktualisieren",
+      "content": "bash -c '\nset -euo pipefail\napp=rde_nextcloud_administration\nfail() { echo \"FEHLER: $*\" >&2; exit 1; }\nas() { local u=$1; shift; if [ \"$(id -un)\" = \"$u\" ]; then \"$@\"; elif [ \"$(id -u)\" = 0 ]; then runuser -u \"$u\" -- \"$@\"; else sudo -u \"$u\" -- \"$@\"; fi; }\n[ -f occ ] || fail \"Bitte zuerst in den Nextcloud-Ordner wechseln (hier liegt keine occ: $PWD)\"\n[ -e config/config.php ] || fail \"config/config.php fehlt oder ist nicht lesbar\"\nweb=$(stat -c %U config/config.php)\nphp=\nfor p in php php84 php8.4 php85 php8.5 php83 php8.3; do\n  if command -v \"$p\" >/dev/null && \"$p\" -r \"exit(PHP_SAPI === \\\"cli\\\" && PHP_VERSION_ID >= 80300 && PHP_VERSION_ID < 80600 ? 0 : 1);\"; then php=$p; break; fi\ndone\n[ -n \"$php\" ] || fail \"Kein PHP 8.3 bis 8.5 fuer die Kommandozeile gefunden\"\nocc() { as \"$web\" \"$php\" occ \"$@\" </dev/null; }\ndir=\nfor d in \"custom_apps/$app\" \"apps/$app\"; do\n  if [ -d \"$d\" ]; then dir=$d; break; fi\ndone\n[ -n \"$dir\" ] || fail \"$app ist nicht installiert - bitte das Installations-Snippet verwenden\"\ntmp=$(as \"$web\" mktemp -d)\ntrap \"as \\\"$web\\\" rm -rf \\\"$tmp\\\"\" EXIT\nas \"$web\" cp \"$dir/tools/update.sh\" \"$tmp/\"\nprintf \"NEXTCLOUD=%q\\nPHP=%q\\n\" \"$PWD\" \"$php\" | as \"$web\" tee \"$tmp/update.conf\" >/dev/null\nopt=()\nif [ -n \"${OHNE_SICHERUNG:-}\" ]; then opt=(--ohne-sicherung); fi\nrc=0\nas \"$web\" bash \"$tmp/update.sh\" \"${opt[@]}\" || rc=$?\nif as \"$web\" test -f \"$tmp/update-fehler.log\"; then\n  echo \"--- Meldungen von occ upgrade ---\"\n  as \"$web\" cat \"$tmp/update-fehler.log\"\nfi\nif [ \"$rc\" != 0 ] && [ -z \"${OHNE_SICHERUNG:-}\" ]; then\n  echo \"Nur falls das Datenbank-Backup noch nicht eingerichtet ist: export OHNE_SICHERUNG=1 eingeben und das Snippet erneut starten.\"\nfi\nexit \"$rc\"\n'\n",
+      "description": "Update: sichert die Datenbank, setzt das neueste Release ein und bei Fehlern die alte Version zurück. Vorher in den Nextcloud-Ordner wechseln.",
+      "folder": "RDE Nextcloud Admin",
+      "order": 1
+    }
+  ],
+  "folders": [
+    {
+      "name": "RDE Nextcloud Admin",
+      "color": "#0082c9",
+      "icon": "cloud"
+    }
+  ]
+}
