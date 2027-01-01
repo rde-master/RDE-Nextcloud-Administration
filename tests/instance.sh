@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testinstanz: instance.sh up | down | occ <befehl>
+# Testinstanz: instance.sh up | reload | down | occ <befehl>
 set -euo pipefail
 cd "$(dirname "$0")"
 compose() { docker compose -f compose.yml "$@"; }
@@ -22,7 +22,12 @@ up)
 		occ user:info "$user" >/dev/null 2>&1 || occ user:add --password-from-env "$user"
 	done
 	;;
+reload)
+	# Nach einem neuen Paket: PHP-Zwischenspeicher leeren und die Datenbank der App angleichen.
+	compose exec -T nextcloud apache2ctl graceful 2>/dev/null
+	occ upgrade --no-interaction >/dev/null || [ $? -eq 3 ]
+	;;
 down) compose down -v ;;
 occ) shift; occ "$@" ;;
-*) echo "Aufruf: $0 up | down | occ <befehl>" >&2; exit 2 ;;
+*) echo "Aufruf: $0 up | reload | down | occ <befehl>" >&2; exit 2 ;;
 esac

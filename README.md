@@ -5,7 +5,7 @@ Nextcloud-App mit zwei Funktionen:
 - **Datei-Sortierer:** PDFs aus Eingangsordnern ansehen, umbenennen, taggen und verschieben.
 - **Datenbank-Backup:** Die Datenbank täglich verschlüsselt als normale Datei in Nextcloud ablegen.
 
-**Stand:** in Entwicklung. Fertig sind Navigation, Rechte, Einstellungen und Systemprüfung. Der Fortschritt steht in [Plan.md](Plan.md).
+**Stand:** in Entwicklung. Fertig sind Datei-Sortierer, Einstellungen und Systemprüfung; Backup und Wiederherstellung folgen. Der Fortschritt steht in [Plan.md](Plan.md).
 
 ## Voraussetzungen
 
@@ -21,6 +21,7 @@ composer lint && composer test && npm test
 npm run build && scripts/package.sh
 tests/instance.sh up          # Testinstanz auf http://localhost:8045
 npm run test:e2e
+tests/instance.sh reload      # nach jedem neuen Paket
 tests/instance.sh down        # löscht die Testinstanz samt Daten
 ```
 

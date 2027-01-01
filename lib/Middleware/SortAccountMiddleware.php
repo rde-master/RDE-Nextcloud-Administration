@@ -6,6 +6,7 @@ namespace OCA\RdeNextcloudAdministration\Middleware;
 
 use OCA\RdeNextcloudAdministration\Attribute\SortAccountRequired;
 use OCA\RdeNextcloudAdministration\Exception\AccessDeniedException;
+use OCA\RdeNextcloudAdministration\Exception\SortException;
 use OCA\RdeNextcloudAdministration\Service\AccessService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -29,6 +30,9 @@ final class SortAccountMiddleware extends Middleware {
 	public function afterException(Controller $controller, string $methodName, \Exception $exception): Response {
 		if ($exception instanceof AccessDeniedException) {
 			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+		if ($exception instanceof SortException) {
+			return new JSONResponse(['message' => $exception->getMessage(), 'reason' => $exception->reason] + $exception->data, $exception->status());
 		}
 		throw $exception;
 	}

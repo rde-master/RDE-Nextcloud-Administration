@@ -10,3 +10,16 @@ export const getSystemCheck = async () => (await axios.get(url('/systemcheck')))
 
 /** Verständliche Meldung des Servers, sonst der übergebene Text. */
 export const errorMessage = (error, fallback) => error?.response?.data?.message || fallback
+export const saveInboxes = async (inboxes) => (await axios.put(url('/settings/inboxes'), { inboxes })).data
+export const getAccountFolders = async () => (await axios.get(url('/settings/folders'))).data
+
+export const getInboxes = async () => (await axios.get(url('/sort/inboxes'))).data
+export const getFiles = async (inbox) => (await axios.get(url('/sort/files'), { params: inbox === null ? {} : { inbox } })).data
+export const getFileTags = async (id) => (await axios.get(url(`/sort/files/${id}/tags`))).data
+export const getTags = async () => (await axios.get(url('/sort/tags'))).data
+export const getFolders = async () => (await axios.get(url('/sort/folders'))).data
+export const sortFile = async (id, data) => (await axios.post(url(`/sort/files/${id}`), data)).data
+export const getHistory = async (before) => (await axios.get(url('/sort/history'), { params: before ? { before } : {} })).data
+export const undoEntry = async (id, options) => (await axios.post(url(`/sort/history/${id}/undo`), options)).data
+export const retryTags = async (id) => (await axios.post(url(`/sort/history/${id}/tags`))).data
+export const contentUrl = (id) => url(`/sort/files/${id}/content`)

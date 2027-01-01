@@ -1,11 +1,11 @@
 {
 	"name": "rde_nextcloud_administration",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"build": "vite --mode production build",
+		"build": "rm -rf css && vite --mode production build && node scripts/pdfjs.mjs",
 		"dev": "vite --mode development build --watch",
 		"test": "vitest run",
 		"test:e2e": "playwright test"
@@ -15,11 +15,14 @@
 	],
 	"dependencies": {
 		"@mdi/js": "^7.4.47",
+		"@nextcloud/auth": "^2.6.0",
 		"@nextcloud/axios": "^2.6.0",
 		"@nextcloud/dialogs": "^8.0.0",
+		"@nextcloud/files": "^4.2.1",
 		"@nextcloud/initial-state": "^3.0.0",
 		"@nextcloud/router": "^3.2.0",
 		"@nextcloud/vue": "^9.15.0",
+		"pdfjs-dist": "^6.5.438",
 		"vue": "^3.5.49"
 	},
 	"devDependencies": {

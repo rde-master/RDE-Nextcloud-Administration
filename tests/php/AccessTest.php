@@ -9,6 +9,7 @@ use OCA\RdeNextcloudAdministration\Exception\AccessDeniedException;
 use OCA\RdeNextcloudAdministration\Middleware\SortAccountMiddleware;
 use OCA\RdeNextcloudAdministration\Service\AccessService;
 use OCA\RdeNextcloudAdministration\Service\SettingsService;
+use OCA\RdeNextcloudAdministration\Service\SortService;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -32,6 +33,10 @@ final class AccessTest extends TestCase {
 		return new AccessService($session, $groups, $settings);
 	}
 
+	private function controller(): SortController {
+		return new SortController($this->createStub(IRequest::class), $this->createStub(SortService::class));
+	}
+
 	public static function accounts(): array {
 		return [
 			'nicht angemeldet, kein Sortierkonto' => [null, false, null, false, false],
@@ -51,7 +56,7 @@ final class AccessTest extends TestCase {
 
 	public function testMiddlewareBlocksOtherAccounts(): void {
 		$middleware = new SortAccountMiddleware($this->access('admin', true, 'anna'));
-		$controller = new SortController($this->createStub(IRequest::class));
+		$controller = $this->controller();
 		try {
 			$middleware->beforeController($controller, 'inboxes');
 			self::fail('Zugriff wurde nicht verweigert.');
@@ -63,6 +68,6 @@ final class AccessTest extends TestCase {
 	public function testMiddlewareAllowsSortAccount(): void {
 		$this->expectNotToPerformAssertions();
 		$middleware = new SortAccountMiddleware($this->access('anna', false, 'anna'));
-		$middleware->beforeController(new SortController($this->createStub(IRequest::class)), 'inboxes');
+		$middleware->beforeController($this->controller(), 'inboxes');
 	}
 }

@@ -6,6 +6,7 @@ namespace OCA\RdeNextcloudAdministration\Controller;
 
 use OCA\RdeNextcloudAdministration\AppInfo\Application;
 use OCA\RdeNextcloudAdministration\Service\SettingsService;
+use OCA\RdeNextcloudAdministration\Service\SortService;
 use OCA\RdeNextcloudAdministration\Service\SystemCheckService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -20,6 +21,7 @@ final class SettingsController extends Controller {
 		IRequest $request,
 		private readonly SettingsService $settings,
 		private readonly SystemCheckService $systemCheck,
+		private readonly SortService $sort,
 		private readonly IUserManager $userManager,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -37,6 +39,29 @@ final class SettingsController extends Controller {
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
+		return new JSONResponse($this->settings->toArray());
+	}
+
+	/** Ordner des Sortierkontos, damit der Admin die Eingangsordner wählen kann. */
+	#[FrontpageRoute(verb: 'GET', url: '/api/settings/folders')]
+	public function folders(): JSONResponse {
+		$account = $this->settings->getSortAccount();
+		if ($account === null || !$this->userManager->userExists($account)) {
+			return new JSONResponse([]);
+		}
+		return new JSONResponse($this->sort->foldersOfAccount($account));
+	}
+
+	/** @param int[] $inboxes */
+	#[FrontpageRoute(verb: 'PUT', url: '/api/settings/inboxes')]
+	public function updateInboxes(array $inboxes): JSONResponse {
+		$account = $this->settings->getSortAccount();
+		$known = $account === null ? [] : array_column($this->sort->foldersOfAccount($account), 'id');
+		$ids = array_map(intval(...), array_filter($inboxes, is_numeric(...)));
+		if (array_diff($ids, $known) !== []) {
+			return new JSONResponse(['message' => 'Einen dieser Ordner gibt es nicht, oder das Sortierkonto darf nicht hineinschreiben.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+		$this->settings->setInboxes($ids);
 		return new JSONResponse($this->settings->toArray());
 	}
 

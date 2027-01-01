@@ -1,18 +1,27 @@
 import { expect, test } from '@playwright/test'
-import { api, session } from './helpers.js'
-
-const PASSWORDS = { admin: 'admin-Test-2027' }
+import { api, dav, password, session } from './helpers.js'
 
 for (const user of ['admin', 'sortierer', 'normal']) {
 	test(`${user} anmelden`, async ({ page }) => {
 		await page.goto('/index.php/login')
 		await page.locator('#user').fill(user)
-		await page.locator('#password').fill(PASSWORDS[user] ?? 'konto-Test-2027')
+		await page.locator('#password').fill(password(user))
 		await page.locator('button[type=submit]').first().click()
 		await page.waitForURL((url) => !url.pathname.includes('/login'))
+		await page.context().storageState({ path: session(user) })
+
 		if (user === 'admin') {
 			expect((await api(page, 'PUT', '/api/settings', { data: { sortAccount: 'sortierer' } })).status()).toBe(200)
+			// Jede Testdatei bekommt eigene Eingänge, damit sie gleichzeitig laufen können.
+			const files = dav('sortierer')
+			await files.remove('/Test')
+			for (const path of ['/Test', '/Test/Viele', '/Test/Regeln', '/Test/Oberfläche', '/Test/Ablage']) {
+				await files.mkdir(path)
+			}
+			const folders = await (await api(page, 'GET', '/api/settings/folders')).json()
+			const inboxes = folders.filter(({ path }) => /^\/Test\/(Viele|Regeln|Oberfläche)$/.test(path)).map(({ id }) => id)
+			expect(inboxes).toHaveLength(3)
+			expect((await api(page, 'PUT', '/api/settings/inboxes', { data: { inboxes } })).status()).toBe(200)
 		}
-		await page.context().storageState({ path: session(user) })
 	})
 }

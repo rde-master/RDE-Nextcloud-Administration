@@ -302,15 +302,15 @@ Pfade und PHP-Befehl stehen in einer lokalen Datei auf dem Server, nicht im Repo
 ### Phase 1 – Grundgerüst
 - [x] Repo, `CLAUDE.md`, Lizenz, Testinstanz mit Nextcloud 35 und MariaDB
 - [x] App mit Navigation, Rechten, Einstellungen und Systemprüfung
-- [ ] Automatische Tests und Paketbau auf GitHub
+- [x] Automatische Tests und Paketbau auf GitHub
 
 **Fertig, wenn** die App sich in der Testinstanz installieren lässt und nur berechtigte Konten ihre Bereiche sehen.
 
 ### Phase 2 – Datei-Sortierer
-- [ ] Eingangsordner, Dateiliste, PDF-Vorschau
-- [ ] Name, Tags, Ordnersuche, neu anlegen
-- [ ] Sortieren mit Konfliktdialog, nächste Datei, Merken
-- [ ] Rückgängig und Verlauf
+- [x] Eingangsordner, Dateiliste, PDF-Vorschau
+- [x] Name, Tags, Ordnersuche, neu anlegen
+- [x] Sortieren mit Konfliktdialog, nächste Datei, Merken
+- [x] Rückgängig und Verlauf
 
 **Fertig, wenn** 20 Test-PDFs nacheinander sortiert und alle Vorgänge zurückgenommen werden können, ohne dass eine Datei verloren geht oder überschrieben wird.
 
@@ -338,7 +338,7 @@ Pfade und PHP-Befehl stehen in einer lokalen Datei auf dem Server, nicht im Repo
 ## 9. Was der Betreiber selbst machen muss
 
 **Vor dem Start**
-- [ ] Leeres öffentliches GitHub-Repo bereitstellen oder Claude Code das Anlegen erlauben
+- [x] Leeres öffentliches GitHub-Repo bereitstellen oder Claude Code das Anlegen erlauben
 
 **Nach dem Release, zuerst auf der Testinstanz**
 - [ ] App installieren und Systemprüfung ansehen

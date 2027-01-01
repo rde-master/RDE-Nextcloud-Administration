@@ -28,6 +28,29 @@
 			<NcButton variant="primary" :disabled="!loaded || saving" @click="save">
 				Speichern
 			</NcButton>
+
+			<template v-if="savedAccount">
+				<NcNoteCard v-if="missingInboxes > 0" type="warning">
+					{{ missingInboxes === 1 ? 'Ein Eingangsordner fehlt' : `${missingInboxes} Eingangsordner fehlen` }}. Beim nächsten Speichern werden fehlende Ordner entfernt.
+				</NcNoteCard>
+				<NcSelect v-model="inboxes"
+					class="settings__select"
+					input-label="Eingangsordner"
+					placeholder="Ordner suchen …"
+					label="path"
+					multiple
+					:options="folderOptions"
+					:filterable="false"
+					@search="folderSearch = $event">
+					<template #no-options>
+						Kein passender Ordner
+					</template>
+				</NcSelect>
+				<p>Unterordner werden nicht durchsucht.</p>
+				<NcButton variant="primary" :disabled="saving || folders === null" @click="saveFolders">
+					Eingangsordner speichern
+				</NcButton>
+			</template>
 		</section>
 
 		<section>
@@ -56,13 +79,14 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
-import { errorMessage, getSettings, getSystemCheck, saveSettings, searchAccounts } from '../services/api.js'
+import { errorMessage, getAccountFolders, getSettings, getSystemCheck, saveInboxes, saveSettings, searchAccounts } from '../services/api.js'
+import { filterFolders } from '../services/search.js'
 
 const STATUS = { ok: 'In Ordnung', warning: 'Warnung', error: 'Fehler', info: 'Hinweis' }
 
@@ -73,6 +97,23 @@ const saving = ref(false)
 const searching = ref(false)
 const checks = ref(null)
 const checkError = ref('')
+
+const savedAccount = ref(null)
+const folders = ref(null)
+const inboxes = ref([])
+const missingInboxes = ref(0)
+const folderSearch = ref('')
+const folderOptions = computed(() => filterFolders(folders.value ?? [], folderSearch.value)
+	.filter((folder) => !inboxes.value.some((chosen) => chosen.id === folder.id)))
+
+async function apply(settings) {
+	account.value = settings.sortAccount
+	savedAccount.value = settings.sortAccount
+	folders.value = null
+	folders.value = settings.sortAccount ? await getAccountFolders() : []
+	inboxes.value = folders.value.filter((folder) => settings.inboxes.includes(folder.id))
+	missingInboxes.value = settings.inboxes.length - inboxes.value.length
+}
 
 let latestSearch = 0
 async function search(text) {
@@ -96,8 +137,20 @@ async function search(text) {
 async function save() {
 	saving.value = true
 	try {
-		account.value = (await saveSettings({ sortAccount: account.value?.id ?? null })).sortAccount
+		await apply(await saveSettings({ sortAccount: account.value?.id ?? null }))
 		showSuccess('Gespeichert')
+	} catch (error) {
+		showError(errorMessage(error, 'Speichern ist fehlgeschlagen.'))
+	} finally {
+		saving.value = false
+	}
+}
+
+async function saveFolders() {
+	saving.value = true
+	try {
+		await apply(await saveInboxes(inboxes.value.map((folder) => folder.id)))
+		showSuccess('Eingangsordner gespeichert')
 	} catch (error) {
 		showError(errorMessage(error, 'Speichern ist fehlgeschlagen.'))
 	} finally {
@@ -119,7 +172,7 @@ onMounted(async () => {
 	runCheck()
 	search('')
 	try {
-		account.value = (await getSettings()).sortAccount
+		await apply(await getSettings())
 		loaded.value = true
 	} catch (error) {
 		showError(errorMessage(error, 'Die Einstellungen konnten nicht geladen werden.'))

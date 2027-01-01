@@ -1,5 +1,10 @@
 version: 2
 updates:
-  - {package-ecosystem: npm, directory: /, schedule: {interval: weekly}}
+  - package-ecosystem: npm
+    directory: /
+    schedule: {interval: weekly}
+    ignore:
+      # @nextcloud/vite-config verlangt Vite 7.
+      - {dependency-name: vite, update-types: ['version-update:semver-major']}
   - {package-ecosystem: composer, directory: /, schedule: {interval: weekly}}
   - {package-ecosystem: github-actions, directory: /, schedule: {interval: weekly}}
