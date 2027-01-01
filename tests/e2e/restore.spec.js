@@ -217,6 +217,6 @@ async function relogin(page) {
 	await fresh.locator('#user').fill('admin')
 	await fresh.locator('#password').fill(password('admin'))
 	await fresh.locator('button[type=submit]').first().click()
-	await fresh.waitForURL((url) => !url.pathname.includes('/login'))
+	await fresh.waitForURL((url) => !url.pathname.includes('/login'), { waitUntil: 'commit' })
 	return fresh
 }

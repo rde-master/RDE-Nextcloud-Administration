@@ -3,11 +3,13 @@ import { api, dav, password, session } from './helpers.js'
 
 for (const user of ['admin', 'sortierer', 'normal']) {
 	test(`${user} anmelden`, async ({ page }) => {
+		// Die erste Anmeldung eines Kontos legt dessen Dateien an und dauert auf langsamen Rechnern länger.
+		test.setTimeout(90_000)
 		await page.goto('/index.php/login')
 		await page.locator('#user').fill(user)
 		await page.locator('#password').fill(password(user))
 		await page.locator('button[type=submit]').first().click()
-		await page.waitForURL((url) => !url.pathname.includes('/login'))
+		await page.waitForURL((url) => !url.pathname.includes('/login'), { waitUntil: 'commit' })
 		await page.context().storageState({ path: session(user) })
 
 		if (user === 'admin') {
