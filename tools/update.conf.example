@@ -1,0 +1,7 @@
+# Als „update.conf“ neben update.sh speichern und anpassen.
+
+# Ordner der Nextcloud, in dem die Datei „occ“ liegt
+NEXTCLOUD=/pfad/zur/nextcloud
+
+# PHP-Befehl für die Kommandozeile, 8.3 bis 8.5. Bei manchen Anbietern zum Beispiel php84
+PHP=php

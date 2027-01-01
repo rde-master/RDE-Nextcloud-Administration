@@ -10,6 +10,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserManager;
+use Psr\Log\LoggerInterface;
 
 class BackupSettings {
 	public const FOLDER_NAME = 'Datenbank-Backup';
@@ -21,6 +22,7 @@ class BackupSettings {
 		private readonly IUserManager $users,
 		private readonly IRootFolder $root,
 		private readonly ITimeFactory $time,
+		private readonly LoggerInterface $logger,
 	) {
 	}
 
@@ -70,9 +72,16 @@ class BackupSettings {
 		try {
 			$folder = $this->root->getUserFolder($user->getUID());
 			foreach (explode('/', $path) as $name) {
-				$folder = $folder->getOrCreateFolder($name);
+				// Nicht getOrCreateFolder: Es scheitert bei Konten, die sich noch nie angemeldet haben.
+				$folder = $folder->nodeExists($name) ? $folder->get($name) : $folder->newFolder($name);
+				if (!$folder instanceof Folder) {
+					throw new BackupException("„$name“ ist eine Datei und kein Ordner.");
+				}
 			}
+		} catch (BackupException $e) {
+			throw $e;
 		} catch (\Exception $e) {
+			$this->logger->warning('Der Ordner für die Sicherungen wurde nicht angelegt', ['exception' => $e]);
 			throw new BackupException('Der Ordner konnte nicht angelegt werden.', 0, $e);
 		}
 		// Nur der eigene Speicher des Kontos hat keinen Typ. Freigaben und externe Speicher nennen ihren.

@@ -9,7 +9,7 @@ case "${1:-}" in
 up)
 	compose up -d --quiet-pull
 	for _ in $(seq 120); do
-		if occ status --output=json 2>/dev/null | grep -q '"installed":true'; then ready=1; break; fi
+		if grep -q '"installed":true' <<<"$(occ status --output=json 2>/dev/null)"; then ready=1; break; fi
 		sleep 1
 	done
 	[ -n "${ready:-}" ] || { echo "Nextcloud ist nicht gestartet." >&2; compose logs --tail 40 >&2; exit 1; }

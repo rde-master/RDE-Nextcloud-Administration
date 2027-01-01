@@ -329,8 +329,8 @@ Pfade und PHP-Befehl stehen in einer lokalen Datei auf dem Server, nicht im Repo
 **Fertig, wenn** der automatische Test besteht: Daten anlegen, sichern, Datenbank zerstören, mit beiden Wegen wiederherstellen, alle Tabellen vergleichen. Dabei auch Umlaute, Emojis, leere Werte und Binärdaten prüfen.
 
 ### Phase 5 – Release 1.0.0
-- [ ] `update.sh` mit Rückfall auf die alte Version
-- [ ] Installationsanleitung für All-Inkl, Bilder mit Beispieldaten
+- [x] `update.sh` mit Rückfall auf die alte Version
+- [x] Installationsanleitung für All-Inkl, Bilder mit Beispieldaten
 - [ ] Vollständiger Testlauf, dann Release 1.0.0
 
 ---

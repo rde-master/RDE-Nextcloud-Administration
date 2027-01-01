@@ -14,7 +14,7 @@ export default defineConfig({
 		actionTimeout: 7_000,
 		screenshot: 'only-on-failure',
 	},
-	projects: [
+	projects: process.env.BILDER ? [{ name: 'vorbereiten', testMatch: 'setup.js' }, { name: 'bilder', testMatch: 'images.js', dependencies: ['vorbereiten'] }] : [
 		{ name: 'vorbereiten', testMatch: 'setup.js' },
 		// Lesen nur und dürfen deshalb gleichzeitig laufen.
 		{ name: 'zugriff', testMatch: ['access.spec.js', 'sort-*.spec.js', 'backup.spec.js'], dependencies: ['vorbereiten'] },

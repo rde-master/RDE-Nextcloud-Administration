@@ -147,6 +147,7 @@ onMounted(async () => {
 .settings { max-width: 900px; padding: 12px 24px 48px; padding-inline-start: 56px; }
 .settings section { margin-block-end: 32px; }
 .settings__select { width: min(100%, 400px); margin-block: 12px; display: block; }
+.settings section > button { margin-block: 12px 20px; }
 .checks { width: 100%; margin-block: 12px; }
 .checks th, .checks td { padding: 8px 12px 8px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--color-border); white-space: normal; }
 .checks th { color: var(--color-text-maxcontrast); }

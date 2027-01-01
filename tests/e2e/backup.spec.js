@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { api, APP, clearMails, configCache, dav, fetchAs, mails, occ, session, sql } from './helpers.js'
+import { api, APP, clearMails, configCache, dav, fetchAs, mails, occ, session, shell, sql } from './helpers.js'
 
 // Ein Backup nach dem anderen: Die Tests teilen sich Ziel, Zeitplan und Meldungen.
 test.describe.configure({ mode: 'serial' })
@@ -70,6 +70,15 @@ test('Die Sicherung ist sofort per WebDAV ladbar und verschlüsselt', async ({ p
 	for (const secret of ['dbpassword', 'CREATE TABLE', 'oc_users']) {
 		expect(content.includes(secret), secret).toBe(false)
 	}
+})
+
+test('Der Zielordner entsteht auch bei einem Konto ohne erste Anmeldung', async ({ page }) => {
+	const user = `neu${Date.now()}`
+	shell(['-u', 'www-data', '-e', 'OC_PASS=konto-Test-2027', 'nextcloud', 'php', 'occ', 'user:add', '--password-from-env', user])
+	await json(await save(page, { account: user, path: '/Eigener/Ordner' }))
+	expect(await json(await api(page, 'GET', '/api/backup'))).toMatchObject({ path: 'Eigener/Ordner', targetError: null })
+	await json(await save(page))
+	occ('user:delete', user)
 })
 
 test('Eigene Passwörter: zu kurze abgelehnt, alte Sicherungen behalten ihre Kennung', async ({ page }) => {

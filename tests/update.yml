@@ -1,0 +1,4 @@
+# Zusatz zu compose.yml: Die App liegt als Kopie im Container, damit das Update-Skript sie austauschen kann.
+services:
+  nextcloud:
+    volumes: !override []

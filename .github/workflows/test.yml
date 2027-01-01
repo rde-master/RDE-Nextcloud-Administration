@@ -44,3 +44,12 @@ jobs:
       - run: npm run test:e2e
       - if: failure()
         run: docker compose -f tests/compose.yml logs --tail 200
+  update:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: paket, path: build}
+      - run: cd build && tar -xzf ./*.tar.gz
+      - run: tests/update.sh
