@@ -14,7 +14,8 @@ OLD=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "build/$APP/appinfo/info.xml
 
 compose up -d --quiet-pull 2>/dev/null
 for _ in $(seq 120); do
-	grep -q '"installed":true' <<<"$(occ status --output=json 2>/dev/null)" && break
+	# Der Webserver antwortet erst, wenn das Startskript nichts mehr an der config.php ändert.
+	grep -q '"installed":true' <<<"$(compose exec -T nextcloud curl -fs http://localhost/status.php 2>/dev/null)" && break
 	sleep 1
 done
 compose cp "build/$APP" nextcloud:/tmp/app 2>/dev/null

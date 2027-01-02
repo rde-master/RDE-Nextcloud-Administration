@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { api, dav, password, session } from './helpers.js'
 
-for (const user of ['admin', 'sortierer', 'normal']) {
+// Nacheinander und admin zuletzt: Er greift auf die Dateien von sortierer zu. Dessen erste Anmeldung
+// muss dann fertig sein, sonst sperren sich beide beim Anlegen der Startdateien.
+test.describe.configure({ mode: 'serial' })
+
+for (const user of ['normal', 'sortierer', 'admin']) {
 	test(`${user} anmelden`, async ({ page }) => {
 		// Die erste Anmeldung eines Kontos legt dessen Dateien an und dauert auf langsamen Rechnern länger.
 		test.setTimeout(90_000)

@@ -8,8 +8,10 @@ env=()
 case "${1:-}" in
 up)
 	compose up -d --quiet-pull
+	# Erst wenn der Webserver antwortet, ist das Startskript fertig. Vorher schreibt es noch in die config.php
+	# und kann dabei die Einstellungen von unten überschreiben.
 	for _ in $(seq 120); do
-		if grep -q '"installed":true' <<<"$(occ status --output=json 2>/dev/null)"; then ready=1; break; fi
+		if grep -q '"installed":true' <<<"$(compose exec -T nextcloud curl -fs http://localhost/status.php 2>/dev/null)"; then ready=1; break; fi
 		sleep 1
 	done
 	[ -n "${ready:-}" ] || { echo "Nextcloud ist nicht gestartet." >&2; compose logs --tail 40 >&2; exit 1; }
