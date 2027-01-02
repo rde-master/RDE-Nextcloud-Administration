@@ -2,6 +2,11 @@
 
 Versionsnummern folgen [SemVer](https://semver.org/lang/de/).
 
+## [1.1.0] – 2027-01-02
+
+- Neuer Bereich „Ohne Tags“: PDFs ohne Tags in einem Ordner finden und gemeinsam taggen, mit Rückgängig
+- Sortieren: Zielordner als Kacheln statt als Auswahlliste, mit Unterordnern und Suche
+
 ## [1.0.0] – 2027-01-01
 
 Erste Version.

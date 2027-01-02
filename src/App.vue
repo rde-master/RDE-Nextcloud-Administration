@@ -15,6 +15,7 @@
 		</NcAppNavigation>
 		<NcAppContent>
 			<SortView v-if="current === 'sortieren'" />
+			<TaggingView v-else-if="current === 'ohne-tags'" />
 			<HistoryView v-else-if="current === 'verlauf'" />
 			<SettingsView v-else-if="current === 'einstellungen'" />
 			<BackupView v-else-if="current === 'backup'" />
@@ -35,8 +36,9 @@ import HistoryView from './views/HistoryView.vue'
 import SettingsView from './views/SettingsView.vue'
 import { areaFromHash, visibleAreas } from './services/areas.js'
 
-// pdf.js ist groß und wird nur zum Sortieren geladen.
+// pdf.js ist groß und wird nur für die Bereiche mit Vorschau geladen.
 const SortView = defineAsyncComponent(() => import('./views/SortView.vue'))
+const TaggingView = defineAsyncComponent(() => import('./views/TaggingView.vue'))
 
 const areas = visibleAreas(loadState('rde_nextcloud_administration', 'access', {}))
 const current = ref(areaFromHash(window.location.hash, areas))

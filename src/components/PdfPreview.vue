@@ -43,7 +43,11 @@ const absolute = (path) => new URL(path, window.location.origin).href
 const assets = (folder) => absolute(generateUrl(`/apps/${APP}/pdfjs/${folder}/`))
 GlobalWorkerOptions.workerSrc = absolute(generateFilePath(APP, 'js', 'pdfjs/pdf.worker.min.mjs'))
 
-const props = defineProps({ fileId: { type: Number, required: true } })
+const props = defineProps({
+	fileId: { type: Number, required: true },
+	/** Woher der Inhalt kommt, im Normalfall aus dem Eingang */
+	source: { type: Function, default: contentUrl },
+})
 
 const area = ref(null)
 const canvas = ref(null)
@@ -68,7 +72,7 @@ async function load() {
 	zoom.value = 1
 	rotation.value = 0
 	const task = loadingTask = getDocument({
-		url: absolute(contentUrl(props.fileId)),
+		url: absolute(props.source(props.fileId)),
 		httpHeaders: { requesttoken: getRequestToken() ?? '' },
 		cMapUrl: assets('cmaps'),
 		standardFontDataUrl: assets('standard_fonts'),

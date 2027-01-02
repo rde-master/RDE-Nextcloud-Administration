@@ -41,38 +41,12 @@
 				</div>
 
 				<div>
-					<NcSelect v-model="chosenTags"
-						input-label="Tags"
-						label="name"
-						multiple
-						:options="tagOptions"
-						:filterable="false"
-						:close-on-select="false"
-						:selectable="() => true"
-						@search="tagSearch = $event">
-						<template #option="option">
-							{{ option.isNew ? `Neuen Tag anlegen: ${option.name}` : option.name }}
-						</template>
-						<template #no-options>
-							{{ mayCreateTags ? 'Kein passender Tag' : 'Kein passender Tag. Neue Tags dürfen hier nur Admins anlegen.' }}
-						</template>
-					</NcSelect>
+					<TagSelect v-model="chosenTags" :tags="tags" :may-create="mayCreateTags" />
 					<small v-if="tagsCarried" class="sort__carried" data-test="tags-carried">Von der letzten Datei übernommen</small>
 				</div>
 
 				<div>
-					<NcSelect v-model="folder"
-						input-label="Zielordner"
-						placeholder="Suchen …"
-						label="path"
-						:options="folderOptions"
-						:filterable="false"
-						:loading="folders === null"
-						@search="folderSearch = $event">
-						<template #no-options>
-							Kein passender Ordner
-						</template>
-					</NcSelect>
+					<FolderTiles v-model="folder" :folders="folders" />
 					<small v-if="folderCarried" class="sort__carried" data-test="folder-carried">Von der letzten Datei übernommen</small>
 				</div>
 
@@ -128,10 +102,11 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import FolderTiles from '../components/FolderTiles.vue'
 import PdfPreview from '../components/PdfPreview.vue'
+import TagSelect from '../components/TagSelect.vue'
 import { errorMessage, getFiles, getFileTags, getFolders, getInboxes, getTags, retryTags, sortFile } from '../services/api.js'
 import { nameError } from '../services/filename.js'
-import { filterFolders, suggestTags } from '../services/search.js'
 import { ask, undoWithQuestions } from '../services/undo.js'
 
 const ALL = { id: null, name: 'Alle Eingänge' }
@@ -149,10 +124,8 @@ const name = ref('')
 const tags = ref([])
 const mayCreateTags = ref(false)
 const chosenTags = ref([])
-const tagSearch = ref('')
 const folders = ref(null)
 const folder = ref(null)
-const folderSearch = ref('')
 const newFolder = ref(null)
 
 // Was von der letzten Datei stammt. Sobald es geändert wird, gilt es nicht mehr als übernommen.
@@ -169,8 +142,6 @@ const nameProblem = computed(() => file.value ? nameError(name.value, '.' + file
 const newFolderProblem = computed(() => newFolder.value === null ? '' : nameError(newFolder.value))
 const ready = computed(() => !busy.value && file.value !== null && fileTagsReady.value
 	&& nameProblem.value === '' && folder.value !== null && newFolderProblem.value === '')
-const tagOptions = computed(() => suggestTags(tags.value, chosenTags.value, tagSearch.value, mayCreateTags.value))
-const folderOptions = computed(() => filterFolders(folders.value ?? [], folderSearch.value))
 const tagsCarried = computed(() => carriedTags.value?.length > 0 && carriedTags.value.every((tag) => chosenTags.value.some((chosen) => chosen.name === tag.name)))
 const folderCarried = computed(() => carriedFolder.value !== null && folder.value?.id === carriedFolder.value)
 
@@ -358,7 +329,8 @@ onMounted(reload)
 .sort__count { padding-block-end: 8px; font-weight: bold; white-space: nowrap; }
 .sort__carried { color: var(--color-text-maxcontrast); }
 .sort__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.sort__main { justify-content: flex-end; }
+/* Bleibt auch bei vielen Ordnerkacheln sichtbar. */
+.sort__main { justify-content: flex-end; position: sticky; z-index: 1; inset-block-end: -24px; margin-block-end: -24px; padding-block: 12px 24px; background: var(--color-main-background); }
 .sort__preview { min-width: 0; }
 @media (max-width: 1000px) {
 	.sort { grid-template-columns: 1fr; height: auto; }

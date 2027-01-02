@@ -29,6 +29,11 @@ export const undoEntry = async (id, options) => (await axios.post(url(`/sort/his
 export const retryTags = async (id) => (await axios.post(url(`/sort/history/${id}/tags`))).data
 export const contentUrl = (id) => url(`/sort/files/${id}/content`)
 
+export const getUntagged = async (folder, recursive) => (await axios.get(url('/tagging/files'), { params: { folder, recursive: recursive ? 1 : 0 } })).data
+export const tagFiles = async (files, tags, newTags) => (await axios.post(url('/tagging'), { files, tags, newTags })).data
+export const untagFiles = async (files, tags) => (await axios.post(url('/tagging/undo'), { files, tags })).data
+export const untaggedContentUrl = (id) => url(`/tagging/files/${id}/content`)
+
 export const getBackup = async () => (await axios.get(url('/backup'))).data
 export const saveBackupSettings = async (settings) => (await axios.put(url('/backup/settings'), settings)).data
 export const prepareBackupPassword = async (password) => (await axios.post(url('/backup/password'), { password })).data.password

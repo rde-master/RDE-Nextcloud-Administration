@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\RdeNextcloudAdministration\Service;
 
+use OCA\RdeNextcloudAdministration\Exception\SortException;
 use OCP\IUser;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
@@ -39,6 +40,53 @@ class TagService {
 		}
 		$tags = array_filter($this->manager->getTagsByIds($ids), fn (ISystemTag $tag): bool => $this->manager->canUserAssignTag($tag, $user));
 		return array_map(self::describe(...), array_values($tags));
+	}
+
+	/**
+	 * Dateien ohne Tags. Tags, die das Konto nicht sehen kann, zählen nicht mit.
+	 *
+	 * @param list<int> $fileIds
+	 * @return list<int>
+	 */
+	public function untagged(array $fileIds, IUser $user): array {
+		$visible = [];
+		foreach ($this->manager->getAllTags() as $tag) {
+			if ($this->manager->canUserSeeTag($tag, $user)) {
+				$visible[] = (string)$tag->getId();
+			}
+		}
+		$found = $this->mapper->getTagIdsForObjects(array_map(strval(...), $fileIds), self::FILES);
+		return array_values(array_filter($fileIds, static fn (int $id): bool => array_intersect($found[$id] ?? [], $visible) === []));
+	}
+
+	/**
+	 * Vorhandene und neue Tags, die das Konto vergeben darf.
+	 *
+	 * @param list<string> $ids
+	 * @param list<string> $names
+	 * @return list<array{id: string, name: string}>
+	 * @throws SortException
+	 */
+	public function resolve(array $ids, array $names, IUser $user): array {
+		$tags = [];
+		try {
+			foreach ($ids === [] ? [] : $this->manager->getTagsByIds($ids, $user) as $tag) {
+				if (!$this->manager->canUserAssignTag($tag, $user)) {
+					throw new SortException(SortException::FORBIDDEN, 'Den Tag „' . $tag->getName() . '“ darf dieses Konto nicht vergeben.');
+				}
+				$tags[(string)$tag->getId()] = self::describe($tag);
+			}
+			foreach ($names as $name) {
+				$tag = self::describe($this->findOrCreate($name, $user));
+				$tags[$tag['id']] = $tag;
+			}
+		} catch (SortException $e) {
+			throw $e;
+		} catch (\Throwable $e) {
+			$this->logger->warning('Tags sind nicht verfügbar', ['exception' => $e]);
+			throw new SortException(SortException::INVALID, 'Einen dieser Tags gibt es nicht, oder er ließ sich nicht anlegen.', [], $e);
+		}
+		return array_values($tags);
 	}
 
 	/** Liefert eine Erklärung, wenn der Name nicht geht, sonst null. */

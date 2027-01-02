@@ -1,8 +1,9 @@
 # RDE-Nextcloud-Administration
 
-Nextcloud-App mit zwei Funktionen:
+Nextcloud-App mit drei Funktionen:
 
 - **Datei-Sortierer:** PDFs aus Eingangsordnern ansehen, umbenennen, taggen und verschieben.
+- **Ohne Tags:** PDFs ohne Tags in einem Ordner finden und gemeinsam taggen.
 - **Datenbank-Backup:** Die Datenbank täglich verschlüsselt als normale Datei in Nextcloud ablegen.
 
 ![Datei-Sortierer](docs/bilder/sortieren.png)

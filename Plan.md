@@ -74,6 +74,7 @@ Stand: 01.01.2027
 Ein Eintrag in der oberen Navigation. Links in der App stehen die Bereiche:
 
 - **Sortieren** – nur für das festgelegte Konto
+- **Ohne Tags** – nur für das festgelegte Konto: PDFs ohne Tags in einem Ordner finden und gemeinsam taggen
 - **Verlauf** – nur für das festgelegte Konto
 - **Datenbank-Backup** – nur für Admins
 - **Einstellungen und Systemprüfung** – nur für Admins

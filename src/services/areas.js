@@ -1,7 +1,8 @@
-import { mdiCogOutline, mdiDatabaseLockOutline, mdiFileMoveOutline, mdiHistory } from '@mdi/js'
+import { mdiCogOutline, mdiDatabaseLockOutline, mdiFileMoveOutline, mdiHistory, mdiTagOffOutline } from '@mdi/js'
 
 const AREAS = [
 	{ id: 'sortieren', name: 'Sortieren', icon: mdiFileMoveOutline, right: 'sort' },
+	{ id: 'ohne-tags', name: 'Ohne Tags', icon: mdiTagOffOutline, right: 'sort' },
 	{ id: 'verlauf', name: 'Verlauf', icon: mdiHistory, right: 'sort' },
 	{ id: 'backup', name: 'Datenbank-Backup', icon: mdiDatabaseLockOutline, right: 'admin' },
 	{ id: 'einstellungen', name: 'Einstellungen und Systemprüfung', icon: mdiCogOutline, right: 'admin' },
