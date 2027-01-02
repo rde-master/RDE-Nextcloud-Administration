@@ -27,6 +27,7 @@ test('20 PDFs sortieren und alles zurücknehmen, ohne Verlust', async ({ page })
 	await files.mkdir('/Test/Viele/Unterordner')
 	await files.put('/Test/Viele/Unterordner/Tief.pdf', pdf('Tief'))
 	await files.put('/Test/Viele/Notiz.txt', 'kein PDF')
+	await files.put('/Test/Viele/._Scan 1.pdf', 'Beiwerk von macOS')
 
 	const queue = await inboxFiles(page, 'Viele')
 	expect(queue.map((file) => `${file.name}.${file.extension}`)).toEqual([...contents.keys()])

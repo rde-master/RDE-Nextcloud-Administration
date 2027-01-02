@@ -122,7 +122,8 @@ watch(tree, () => {
 .folders { display: flex; flex-direction: column; gap: 8px; }
 .folders__chosen { color: var(--color-text-maxcontrast); overflow-wrap: anywhere; }
 .folders__path { display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
-.folders__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow: auto; padding: 2px; }
+/* Feste Zeilenhöhe nach Inhalt: Sonst drückt die begrenzte Höhe viele Kacheln zusammen. */
+.folders__tiles { flex: none; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow: auto; padding: 2px; }
 .folders__tile { display: flex; min-width: 0; border: 2px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); overflow: hidden; }
 .folders__tile:hover { border-color: var(--color-primary-element); }
 .folders__tile--chosen { border-color: var(--color-primary-element); background: var(--color-primary-element-light); color: var(--color-primary-element-light-text); }

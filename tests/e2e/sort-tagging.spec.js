@@ -20,6 +20,7 @@ test('Nur ungetaggte PDFs werden gefunden, getaggt und wieder zurückgenommen', 
 	await files.put('/Test/Taggen API/A.pdf', pdf('A'))
 	await files.put('/Test/Taggen API/B.PDF', pdf('B'))
 	await files.put('/Test/Taggen API/Notiz.txt', 'kein PDF')
+	await files.put('/Test/Taggen API/._A.pdf', 'Beiwerk von macOS')
 	await files.put('/Test/Taggen API/Unten/C.pdf', pdf('C'))
 	const folder = await folderId(page, '/Test/Taggen API')
 

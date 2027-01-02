@@ -2,8 +2,11 @@
 
 Versionsnummern folgen [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [1.1.1] – 2027-01-02
 
+- Beiwerk von macOS (Dateien mit „._“ am Anfang) erscheint nicht mehr unter „Sortieren“ und „Ohne Tags“
+- Ordnerkacheln sind auch bei vielen Ordnern lesbar
+- Backup: Neues Passwort und neues Ziel gelten sofort. Bisher konnte „Jetzt sichern“ direkt danach scheitern oder noch das alte Passwort verwenden
 - Vorschau: Beim Wechsel der Datei blitzt die vorige nicht mehr kurz auf
 
 ## [1.1.0] – 2027-01-02

@@ -137,7 +137,7 @@ class TaggingService {
 
 	/** Wie in „Dateien“: Taggen darf nur, wer die Datei ändern darf. */
 	private function isTaggable(?Node $node): bool {
-		return $node instanceof File && $node->isUpdateable() && strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION)) === 'pdf';
+		return $node instanceof File && $node->isUpdateable() && SortService::isPdf($node);
 	}
 
 	private function home(): Folder {

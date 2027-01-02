@@ -78,7 +78,7 @@ class SortService {
 	/** @throws SortException */
 	public function inboxFile(int $fileId): File {
 		$file = $this->home()->getFirstNodeById($fileId);
-		if (!$file instanceof File || !$this->isPdf($file) || !in_array($file->getParent()->getId(), $this->settings->getInboxes(), true)) {
+		if (!$file instanceof File || !self::isPdf($file) || !in_array($file->getParent()->getId(), $this->settings->getInboxes(), true)) {
 			throw new SortException(SortException::GONE, 'Die Datei liegt nicht mehr im Eingang.');
 		}
 		return $file;
@@ -344,7 +344,7 @@ class SortService {
 
 	/** @return list<File> */
 	private function pdfs(Folder $folder): array {
-		return array_values(array_filter($folder->getDirectoryListing(), fn (Node $node): bool => $node instanceof File && $this->isPdf($node)));
+		return array_values(array_filter($folder->getDirectoryListing(), fn (Node $node): bool => $node instanceof File && self::isPdf($node)));
 	}
 
 	/** Der ETag allein genügt nicht: Er bleibt bei zwei Änderungen in derselben Sekunde oft gleich. */
@@ -352,8 +352,9 @@ class SortService {
 		return $file->getEtag() . '-' . $file->getSize() . '-' . $file->getMTime();
 	}
 
-	private function isPdf(File $file): bool {
-		return strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION)) === 'pdf';
+	/** „._Name.pdf“ legt macOS als Beiwerk neben die eigentliche Datei. Das ist kein PDF und wird ausgeblendet. */
+	public static function isPdf(File $file): bool {
+		return !str_starts_with($file->getName(), '._') && strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION)) === 'pdf';
 	}
 
 	/** @return list<array{id: int, path: string}> */

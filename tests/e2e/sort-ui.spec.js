@@ -119,3 +119,30 @@ test('Der ganze Ablauf in der Oberfläche', async ({ page }) => {
 	expect((await files.read(`${inbox}/Eins.pdf`)).equals(pdf('Eins', { pages: 3 }))).toBe(true)
 	expect(errors).toEqual([])
 })
+
+test('Ordnerkacheln bleiben auch bei vielen Ordnern lesbar', async ({ page }) => {
+	const files = dav('sortierer')
+	await files.mkdir('/Test/Kacheln')
+	const paths = Array.from({ length: 70 }, (_, i) => `/Test/Kacheln/Außenstelle ${String(i + 1).padStart(2, '0')}`)
+	while (paths.length > 0) {
+		await Promise.all(paths.splice(0, 4).map((path) => files.mkdir(path)))
+	}
+	await page.goto(APP + '/#/ohne-tags')
+	const tiles = page.locator('.folders__tile')
+	const readable = async (count) => {
+		await expect(tiles).toHaveCount(count)
+		// Jede Kachel zeigt ihren Namen vollständig, keine ist zusammengedrückt.
+		expect(await tiles.evaluateAll((elements) => elements.filter((element) => {
+			const name = element.querySelector('.folders__name').getBoundingClientRect()
+			const tile = element.getBoundingClientRect()
+			return tile.height < 70 || name.height < 10 || name.bottom > tile.bottom
+		}).length)).toBe(0)
+	}
+	await page.getByLabel('Ordner suchen').fill('außen')
+	await readable(60)
+	await page.screenshot({ path: 'test-results/kacheln.png' })
+	await page.getByRole('button', { name: 'Suche leeren' }).click()
+	await page.getByRole('button', { name: 'Unterordner von /Test öffnen' }).click()
+	await page.getByRole('button', { name: 'Unterordner von /Test/Kacheln öffnen' }).click()
+	await readable(70)
+})
