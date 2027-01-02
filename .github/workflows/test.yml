@@ -43,7 +43,9 @@ jobs:
       - run: tests/instance.sh up
       - run: npm run test:e2e
       - if: failure()
-        run: docker compose -f tests/compose.yml logs --tail 200
+        run: |
+          docker compose -f tests/compose.yml exec -T nextcloud cat data/nextcloud.log | jq -Rr 'fromjson? | select(.level >= 3) | [.time, .url, .message, (.exception | objects | .Message, .Previous.Message?)] | map(tostring) | join(" | ")' | tail -60
+          docker compose -f tests/compose.yml logs --tail 200
   update:
     needs: package
     runs-on: ubuntu-latest
