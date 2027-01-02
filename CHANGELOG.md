@@ -2,6 +2,10 @@
 
 Versionsnummern folgen [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+- Vorschau: Beim Wechsel der Datei blitzt die vorige nicht mehr kurz auf
+
 ## [1.1.0] – 2027-01-02
 
 - Neuer Bereich „Ohne Tags“: PDFs ohne Tags in einem Ordner finden und gemeinsam taggen, mit Rückgängig

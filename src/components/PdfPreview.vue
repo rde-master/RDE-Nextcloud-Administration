@@ -141,6 +141,11 @@ function close() {
 	loadingTask?.destroy()
 	loadingTask = null
 	pdf.value = null
+	if (canvas.value) {
+		// Sonst wäre beim Wechsel kurz noch die vorige Datei zu sehen.
+		canvas.value.width = 0
+		canvas.value.dataset.rendered = ''
+	}
 }
 
 watch(() => props.fileId, load)
