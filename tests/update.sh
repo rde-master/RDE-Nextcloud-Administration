@@ -71,8 +71,7 @@ expect 'Hart beendetes Update wird repariert' 1 "läuft wieder mit Version $OLD"
 api() { curl -s --fail-with-body -o build/antwort.json -u admin:admin-Test-2027 -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -X "$1" "http://127.0.0.1:$TEST_PORT/index.php/apps/$APP/api/backup/$2" -d "$3" || { cat build/antwort.json; exit 1; }; }
 compose exec -T -u www-data -e OC_PASS=konto-Test-2027 nextcloud php occ user:add --password-from-env backup >/dev/null
 api PUT settings '{"account":"backup","path":"/Sicherungen","start":"01:30","retryUntil":"02:30","alarm":"02:45","recipients":[]}'
-api POST password '{"password":"Update-Test-Passwort"}'
-api POST password/confirm '{}'
+api POST password/confirm '{"password":"Update-Test-Passwort"}'
 release 99.0.0
 expect 'Update mit Sicherung' 0 'Fertig: Version 99.0.0 läuft.' 99.0.0
 run sh -c 'echo OHNE_TAR=1 >> /tmp/rde/update.conf'

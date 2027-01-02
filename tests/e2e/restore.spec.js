@@ -59,7 +59,7 @@ test('Vorbereiten: schwierige Daten anlegen und sichern', async ({ page }) => {
 	await dav('sortierer').put('/Umlaute äöü 😀.txt', 'Inhalt')
 	await json(await api(page, 'PUT', '/api/backup/settings', { data: { account: 'backup', path: FOLDER, start: '01:30', retryUntil: '02:30', alarm: '02:45', recipients: [] } }))
 	await json(await api(page, 'POST', '/api/backup/password', { data: { password: PASSWORD } }))
-	await json(await api(page, 'POST', '/api/backup/password/confirm'))
+	await json(await api(page, 'POST', '/api/backup/password/confirm', { data: { password: PASSWORD } }))
 
 	before = fingerprint()
 	backup = (await json(await api(page, 'POST', '/api/backup/run'))).backups[0]

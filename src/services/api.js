@@ -37,7 +37,7 @@ export const untaggedContentUrl = (id) => url(`/tagging/files/${id}/content`)
 export const getBackup = async () => (await axios.get(url('/backup'))).data
 export const saveBackupSettings = async (settings) => (await axios.put(url('/backup/settings'), settings)).data
 export const prepareBackupPassword = async (password) => (await axios.post(url('/backup/password'), { password })).data.password
-export const confirmBackupPassword = async () => (await axios.post(url('/backup/password/confirm'))).data
+export const confirmBackupPassword = async (password) => (await axios.post(url('/backup/password/confirm'), { password })).data
 export const renewCronKey = async () => (await axios.post(url('/backup/cronkey'))).data
 export const sendTestAlert = async () => (await axios.post(url('/backup/test'))).data.issues
 export const runBackup = async () => (await axios.post(url('/backup/run'))).data

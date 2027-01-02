@@ -79,8 +79,8 @@ final class BackupController extends Controller {
 	}
 
 	#[FrontpageRoute(verb: 'POST', url: '/api/backup/password/confirm')]
-	public function confirmPassword(): JSONResponse {
-		return $this->answer($this->settings->confirmPassword(...));
+	public function confirmPassword(#[\SensitiveParameter] string $password = ''): JSONResponse {
+		return $this->answer(fn () => $this->settings->confirmPassword($password));
 	}
 
 	#[FrontpageRoute(verb: 'POST', url: '/api/backup/cronkey')]

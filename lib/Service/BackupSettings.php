@@ -19,11 +19,20 @@ class BackupSettings {
 
 	public function __construct(
 		private readonly IAppConfig $config,
+		private readonly \OCP\IAppConfig $globalConfig,
 		private readonly IUserManager $users,
 		private readonly IRootFolder $root,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
+	}
+
+	/**
+	 * Liest die Einstellungen neu aus der Datenbank. Nextcloud merkt sie sich einige Sekunden,
+	 * und eine gleichzeitige Anfrage kann dabei einen Stand von vor der letzten Änderung ablegen.
+	 */
+	public function refresh(): void {
+		$this->globalConfig->clearCache();
 	}
 
 	/** Ordner des Backup-Kontos. Kontrolliert jedes Mal, ob er noch da und beschreibbar ist. */
@@ -123,8 +132,8 @@ class BackupSettings {
 	}
 
 	/**
-	 * Merkt ein neues Passwort vor. Gültig wird es erst mit confirmPassword(),
-	 * bis dahin laufen Sicherungen mit dem alten weiter.
+	 * Erzeugt oder prüft ein neues Passwort. Gespeichert und gültig wird es erst mit
+	 * confirmPassword(), bis dahin laufen Sicherungen mit dem alten weiter.
 	 */
 	public function preparePassword(#[\SensitiveParameter] ?string $password): string {
 		if ($password === null || $password === '') {
@@ -139,23 +148,29 @@ class BackupSettings {
 				$groups[] = $group;
 			}
 			$password = implode('-', $groups);
-		} elseif (mb_strlen($password) < self::MIN_PASSWORD) {
-			throw new BackupException('Das Passwort braucht mindestens ' . self::MIN_PASSWORD . ' Zeichen.');
 		}
-		$this->config->setAppValueString('backup_password_new', $password, sensitive: true);
+		$this->checkPassword($password);
 		return $password;
 	}
 
-	/** Der Admin bestätigt, das Passwort außerhalb der Nextcloud gespeichert zu haben. */
-	public function confirmPassword(): void {
-		$password = $this->config->getAppValueString('backup_password_new');
-		if ($password === '') {
-			throw new BackupException('Es wurde noch kein neues Passwort festgelegt.');
+	private function checkPassword(#[\SensitiveParameter] string $password): void {
+		if (mb_strlen($password) < self::MIN_PASSWORD) {
+			throw new BackupException('Das Passwort braucht mindestens ' . self::MIN_PASSWORD . ' Zeichen.');
 		}
+	}
+
+	/**
+	 * Der Admin bestätigt, das Passwort außerhalb der Nextcloud gespeichert zu haben.
+	 * Es kommt aus der Anzeige mit, damit genau das notierte gilt und kein früherer Vorschlag.
+	 */
+	public function confirmPassword(#[\SensitiveParameter] string $password): void {
+		$this->checkPassword($password);
+		$this->refresh();
 		$this->config->setAppValueString('backup_password', $password, sensitive: true);
 		// Zufällig, also ohne Rückschluss auf das Passwort.
 		$this->config->setAppValueString('backup_password_id', strtoupper(bin2hex(random_bytes(3))));
 		$this->config->setAppValueInt('backup_password_since', $this->time->getTime());
+		// Bis Version 1.1.0 lag der Vorschlag hier.
 		$this->config->deleteAppValue('backup_password_new');
 	}
 

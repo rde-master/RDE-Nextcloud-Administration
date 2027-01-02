@@ -231,7 +231,7 @@ const createPassword = (password) => act(async () => {
 })
 
 async function confirmPassword() {
-	if (await act(confirmBackupPassword, 'Das neue Passwort gilt ab der nächsten Sicherung')) {
+	if (await act(() => confirmBackupPassword(newPassword.value), 'Das neue Passwort gilt ab der nächsten Sicherung')) {
 		newPassword.value = null
 	}
 }

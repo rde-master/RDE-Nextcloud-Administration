@@ -87,7 +87,8 @@ test('Eigene Passwörter: zu kurze abgelehnt, alte Sicherungen behalten ihre Ken
 	await json(await api(page, 'POST', '/api/backup/password', { data: { password: 'ein-langes-Testpasswort' } }))
 	// Ohne Bestätigung gilt weiter das alte.
 	expect((await json(await api(page, 'GET', '/api/backup'))).passwordId).toBe(before.passwordId)
-	const after = await json(await api(page, 'POST', '/api/backup/password/confirm'))
+	await json(await api(page, 'POST', '/api/backup/password/confirm', { data: { password: 'zu-kurz' } }), 422)
+	const after = await json(await api(page, 'POST', '/api/backup/password/confirm', { data: { password: 'ein-langes-Testpasswort' } }))
 	expect(after.passwordId).not.toBe(before.passwordId)
 	expect(after.backups[0].passwordId).toBe(before.passwordId)
 	expect(JSON.stringify(after)).not.toContain('ein-langes-Testpasswort')

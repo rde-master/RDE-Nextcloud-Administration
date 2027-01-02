@@ -82,6 +82,7 @@ class BackupService {
 
 	/** „Jetzt sichern“: erstellt und prüft sofort. */
 	public function runNow(): BackupEntry {
+		$this->settings->refresh();
 		$lock = $this->lock() ?? throw new BackupException('Es läuft gerade schon eine Sicherung.');
 		try {
 			$this->closeInterrupted();
